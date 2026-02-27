@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>게임 사운드 디자이너 로드맵</title>
@@ -380,6 +381,13 @@
   <header>
     <div class="badge">🎮 AAA GAME AUDIO · UNREAL ENGINE + METASOUND</div>
     <h1>게임 사운드 디자이너<br>AAA 취업 로드맵</h1>
+    <div style="text-align: center; margin-bottom: 20px;">
+  <button id="googleLoginBtn" style="background:#fff; color:#000; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold; border:1px solid #ddd;">
+    Google로 로그인하기
+  </button>
+  <p id="userStatus" style="font-size:12px; margin-top:10px; color:#aaa;"></p>
+</div>
+    
     <p class="subtitle">
       언리얼 엔진 블루프린트 · MetaSound · Wwise/FMOD<br>
       <strong>완전 입문 → AAA 포트폴리오</strong> 완성까지 단계별 가이드
@@ -1075,5 +1083,37 @@
     🗑 초기화
   </button>
 </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // 2. Supabase 초기화
+  const _supabaseUrl = 'https://raksgdtrcjltjngfdyrf.supabase.co';
+  const _supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJha3NnZHRyY2psdGpuZ2ZkeXJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNjI5NTAsImV4cCI6MjA4NzczODk1MH0.z3_9IImdaYCdKXEyKROHVxtHvePLaB0XXPIB69Lm5V4'; 
+  const _supabase = supabase.createClient(_supabaseUrl, _supabaseAnonKey);
+
+  // 3. 구글 로그인 실행 함수
+  async function signInWithGoogle() {
+    const { error } = await _supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        // 로그인 완료 후 다시 돌아올 깃허브 주소
+        redirectTo: window.location.origin + window.location.pathname
+      }
+    });
+    if (error) alert("로그인 에러: " + error.message);
+  }
+
+  // 4. 로그인 상태 감지 및 화면 변경
+  _supabase.auth.onAuthStateChange((event, session) => {
+    const loginBtn = document.getElementById('googleLoginBtn');
+    if (session) {
+      // 로그인 성공 시 버튼 문구 변경 또는 숨김
+      loginBtn.innerHTML = "✅ 로그인됨 (" + session.user.email.split('@')[0] + ")";
+      loginBtn.onclick = () => _supabase.auth.signOut(); // 클릭 시 로그아웃으로 변경
+    }
+  });
+</script>
+  
 </body>
 </html>
